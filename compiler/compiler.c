@@ -12,6 +12,7 @@
 #include "token.h"
 #include "memory.h"
 #include "resolver.h"
+#include "typechecker.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -37,14 +38,6 @@ OpCode tok_to_code_operators[] = {
 OpCode tok_to_code_unary[] = {
     [MINUS] = OP_NEGATE,
     [NOT] = OP_NOT,
-};
-
-ValueType type_to_val_type[] = {
-    [TYPE_INTEGER] = VAL_INT,
-    [TYPE_FLOAT] = VAL_FLOAT,
-    [TYPE_TRUE] = VAL_BOOL,
-    [TYPE_FALSE] = VAL_BOOL,
-    [TYPE_STRING] = VAL_OBJ,
 };
 
 static void compile_statement(Compiler *compiler, Statement *stmt);
@@ -140,13 +133,25 @@ static void compile_expression(Compiler *compiler, Expression *expr)
         compile_expression(compiler, expr->Binary.Left);
         compile_expression(compiler, expr->Binary.Right);
 
-        writeChunk(currentChunk(compiler), tok_to_code_operators[expr->Binary.Operator.type], expr->span);
+        OpCode op = tok_to_code_operators[expr->Binary.Operator.type];
+        if (expr->Binary.Left->datatype == TYPE_INT && expr->Binary.Right->datatype == TYPE_INT) {
+            switch (op) {
+                case OP_ADD: op = OP_IADD; break;
+            }
+        }
+        else if (expr->Binary.Left->datatype == TYPE_STRING && expr->Binary.Right->datatype == TYPE_STRING) {
+            switch (op) {
+                case OP_ADD: op = OP_CONCAT; break;
+            }
+        }
+
+        writeChunk(currentChunk(compiler), op, expr->span);
         break;
     }
     case LITERAL:
     {
         LiteralType type = expr->Literal.type;
-        Value value = {.type = type_to_val_type[type]};
+        Value value = {.type = expr->datatype};
 
         // check if its a constant
         switch (type)
@@ -567,11 +572,11 @@ ObjFunction *compile(Compiler *compiler)
 
 Compiler *init_compiler(VM *vm, Program *source)
 {
-    printf("Initiating resolver...\n");
     Resolver resolver = initResolver();
-    printf("Complete!\n");
     resolve(&resolver, source);
-    printf("Resolution complete!\n");
+
+    TypeChecker checker = init_checker(source);
+    checkTypes(&checker);
 
     Compiler *compiler = malloc(sizeof(Compiler));
 

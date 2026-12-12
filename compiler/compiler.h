@@ -1,5 +1,7 @@
 #ifndef COMPILER_H
 
+#define COMPILER_H
+
 #include "ast.h"
 #include "chunk.h"
 #include "vm.h"

@@ -11,13 +11,10 @@ int resolve_statement(Resolver *resolver, Statement *stmt);
 
 int declareVariable(Resolver *resolver, char *lexeme, int len, int *isLocal) {
     if (resolver->scope == 0) {
-        printf("Before map_get\n");
         if (map_get(&resolver->globals_map, lexeme, len) != -1) 
             error_report(302, "Attempt to declare global variable '%.*s' after it was already declared.", len, lexeme);
         
-        printf("After map_get\n");
         map_set(&resolver->globals_map, lexeme, len, resolver->globalCount);
-        printf("After map_set\n");
         *isLocal = 0;
         return resolver->globalCount++;
     }
@@ -114,7 +111,6 @@ int resolve_expr(Resolver *resolver, Expression *expr) {
             return 1;
         }
         case LITERAL: return 1;
-        default: printf("Expression type not found\n");
     }
 
     return 1;
@@ -133,19 +129,11 @@ int resolve_vardecl(Resolver *resolver, Statement *stmt) {
 }
 
 int resolve_funcdecl(Resolver *resolver, Statement *stmt) {
-    printf("Before declaring function\n");
     int slot = declareVariable(resolver, stmt->funcDecl->identifier.lexeme, stmt->funcDecl->identifier.len, &stmt->funcDecl->isLocal);
-    printf("After declaring function\n");
 
     Local *startBefore = resolver->locals;
     Local *nextBefore = resolver->nextLocal;
     int scopeBefore = resolver->scope;
-
-    printf("locals offset: %td\n",
-       resolver->locals - resolver->localStorage);
-    printf("nextLocal offset: %td\n",
-        resolver->nextLocal - resolver->localStorage);
-    printf("relative count: %d\n", GET_COUNT(resolver));
 
     resolver->scope++;
     resolver->locals = &resolver->locals[GET_COUNT(resolver)];
@@ -159,7 +147,6 @@ int resolve_funcdecl(Resolver *resolver, Statement *stmt) {
 
     *resolver->nextLocal++ = reserved;
 
-    printf("Entering function resolver\n");
     for (int i = 0; i < stmt->funcDecl->arity; i++) {
         int isLocal;
         int slotParam = declareVariable(resolver, stmt->funcDecl->parameters[i].identifier.lexeme, stmt->funcDecl->parameters[i].identifier.len, &isLocal);
@@ -169,8 +156,6 @@ int resolve_funcdecl(Resolver *resolver, Statement *stmt) {
     for (int i = 0; i < stmt->funcDecl->body->count; i++) {
         resolve_statement(resolver, stmt->funcDecl->body->statements[i]);
     }
-
-    printf("Function body resolution complete\n");
     
     resolver->scope--;
     resolver->locals = startBefore;
@@ -205,7 +190,6 @@ int resolve_while(Resolver *resolver, Statement *stmt) {
 }
 
 int resolve_statement(Resolver *resolver, Statement *stmt) {
-    printf("Resolving statement of type %d at %p\n", stmt->type, (void *)stmt);
     switch(stmt->type) {
         case TYPE_BLOCK: return resolve_block(resolver, stmt->block);
         case TYPE_EXPR: return resolve_expr(resolver, stmt->exprStmt->expr);
@@ -216,7 +200,6 @@ int resolve_statement(Resolver *resolver, Statement *stmt) {
         case TYPE_WHILE: return resolve_while(resolver, stmt);
         case TYPE_CONTINUE: return 1;
         case TYPE_BREAK: return 1;
-        default: printf("Statement type not found\n");
     }
 
     return 1;

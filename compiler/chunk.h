@@ -37,7 +37,9 @@ typedef enum {
     OP_LOOP,
     OP_CALL,
     OP_INCREMENT,
-    OP_DECREMENT
+    OP_DECREMENT,
+    OP_IADD,
+    OP_CONCAT,
 } OpCode;
 
 typedef struct {

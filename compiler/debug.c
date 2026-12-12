@@ -96,6 +96,10 @@ int disassembleInstruction(Chunk *chunk, FILE *output, int offset)
         return loopInstruction(chunk, output, offset);
     case OP_CALL:
         return constantInstruction(chunk, "OP_CALL", output, offset);
+    case OP_IADD:
+        return simpleInstruction("OP_IADD", output, offset);
+    case OP_CONCAT:
+        return simpleInstruction("OP_CONCAT", output, offset);
     default:
     {
         printf("Unknown opcode: %d\n", instruction);

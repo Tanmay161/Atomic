@@ -3,12 +3,6 @@
 
 #include "chunk.h"
 
-
-#define OBJ_TYPE(value) (value.obj->type)
-
-typedef struct VM VM;
-typedef Value (*NativeFn) (VM *vm, int argCount, Value *args);
-
 typedef enum {
     OBJ_STRING,
     OBJ_FUNCTION,
@@ -19,6 +13,11 @@ typedef enum {
     TYPE_FUNCTION,
     TYPE_SCRIPT
 } FunctionType;
+
+#define OBJ_TYPE(value) (value.obj->type)
+
+typedef struct VM VM;
+typedef Value (*NativeFn) (VM *vm, int argCount, Value *args);
 
 typedef struct Obj {
     ObjType type;

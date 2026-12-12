@@ -669,8 +669,6 @@ Expression *construct_binary(Expression *left, Token operator, Expression *right
     expression->Binary.Operator = operator;
     expression->Binary.Right = right;
 
-    expression->inferred = TYPE_UNKNOWN;
-
     expression->span.startline = left->span.startline;
     expression->span.startcol = left->span.startcol;
     expression->span.endline = right->span.endline;
@@ -692,8 +690,6 @@ Expression *construct_unary(Token operator, Expression *right)
     expression->Unary.Operator = operator;
     expression->Unary.Expr = right;
 
-    expression->inferred = TYPE_UNKNOWN;
-
     expression->span.startline = operator.line;
     expression->span.startcol = operator.column + operator.len;
     expression->span.endline = right->span.endline;
@@ -714,8 +710,6 @@ Expression *construct_postfix(Token operator, Expression *left)
     expression->type = POSTFIX;
     expression->Postfix.Expr = left;
     expression->Postfix.Operator = operator;
-
-    expression->inferred = TYPE_UNKNOWN;
 
     expression->span.startline = left->span.startline;
     expression->span.startcol = left->span.startcol;
@@ -741,8 +735,6 @@ Expression *construct_assignment(Token identifier, Expression *value, Token oper
     expression->Assignment.resolvedSlot = -1;
     expression->Assignment.isLocal = -1;
 
-    expression->inferred = TYPE_UNKNOWN;
-
     expression->span.startline = identifier.line;
     expression->span.startcol = identifier.column;
     expression->span.endline = value->span.endline;
@@ -764,8 +756,6 @@ Expression *construct_call(Expression *callee, Expression **args, int argCount, 
     expression->Call.callee = callee;
     expression->Call.arguments = args;
     expression->Call.argCount = argCount;
-
-    expression->inferred = TYPE_UNKNOWN;
 
     expression->span.startline = callee->span.startline;
     expression->span.startcol = callee->span.startcol;

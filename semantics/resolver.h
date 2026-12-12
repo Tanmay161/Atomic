@@ -1,3 +1,7 @@
+#ifndef RESOLVER_H
+
+#define RESOLVER_H
+
 #include "hashmap.h"
 
 #define LOCALS_MAX (UINT16_MAX + 1)
@@ -21,3 +25,5 @@ typedef struct {
 
 Resolver initResolver();
 int resolve(Resolver *resolver, Program *program);
+
+#endif

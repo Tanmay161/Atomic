@@ -527,6 +527,8 @@ static InterpretResult run(VM *vm)
         [OP_NOT] = &&op_not,
 
         [OP_ADD] = &&op_add,
+        [OP_IADD] = &&op_iadd,
+        [OP_CONCAT] = &&op_concat,
         [OP_SUBTRACT] = &&op_subtract,
         [OP_MULTIPLY] = &&op_multiply,
         [OP_DIVIDE] = &&op_divide,
@@ -729,6 +731,19 @@ static InterpretResult run(VM *vm)
         else
             BINARY_OP(+);
 
+        DISPATCH();
+    }
+
+    op_iadd: {
+        Value b = vm->stackTop[-1];
+        Value a = vm->stackTop[-2];
+        
+        push(vm, (Value) {.type = VAL_INT, .int_val = b.int_val + a.int_val});
+        DISPATCH();
+    }
+    
+    op_concat: {
+        concatenate(vm);
         DISPATCH();
     }
 

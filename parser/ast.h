@@ -3,20 +3,19 @@
 
 #include <stdio.h>
 #include "lexer.h"
+#include "value.h"
 
 // Defining Statement and Expression for self-reference
 typedef struct Expression Expression;
 typedef struct Statement Statement;
 
-// Broader data type enum
 typedef enum {
-    TYPE_UNKNOWN,
-    LIT_INTEGER,
-    LIT_STRING,
-    LIT_FALSE,
-    LIT_TRUE,
-    LIT_FLOAT,
-    LIT_NIL,
+    DTYPE_INT,
+    DTYPE_FLOAT,
+    DTYPE_STR,
+    DTYPE_BOOL,
+    DTYPE_NIL,
+    DTYPE_FUNCTION,
 } DataType;
 
 // Statement types
@@ -67,7 +66,7 @@ typedef struct {
 
 // Parameter (for functions)
 typedef struct {
-    TokenType datatype;
+    DataType datatype;
     Token identifier;
     int resolvedSlot;
 } Parameter;
@@ -150,13 +149,15 @@ typedef struct Statement {
         WhileStmt *whileStmt;
         ReturnStmt *ReturnStmt;
     };
+
+    DataType datatype;
 } Statement;
 
 // Expression struct
 typedef struct Expression {
     EvalType type;
     SourceSpan span;
-    DataType inferred;
+    DataType datatype;
 
     union {
         // Binary: Any operation between two operations 
